@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoorStudio — Atelier de Contenu Instagram pour Découvrir l'Islam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314533c'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23f6e7c1'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#14533c" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div>
+        <h1>NoorStudio</h1>
+        <p>Atelier de contenu Instagram · Inviter à découvrir l'Islam avec sagesse</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Modules du studio">
+      <button class="nav-tab active" data-tab="generator" type="button">
+        <span>✨</span> Générateur
+      </button>
+      <button class="nav-tab" data-tab="visual" type="button">
+        <span>🎨</span> Studio Visuel
+      </button>
+      <button class="nav-tab" data-tab="scripts" type="button">
+        <span>🎬</span> Idées &amp; Scripts
+      </button>
+      <button class="nav-tab" data-tab="captions" type="button">
+        <span>✍️</span> Légendes &amp; Checklist
+      </button>
+      <button class="nav-tab" data-tab="planner" type="button">
+        <span>📅</span> Planning
+      </button>
+    </nav>
+
+    <div class="topbar-tools">
+      <button id="data-btn" class="btn btn-sm btn-ghost" type="button" title="Brouillons, export et import de vos données">
+        💾 Brouillons &amp; données
+      </button>
+      <div class="lang-box ui-lang-box" title="Langue de l'interface">
+        <label for="ui-lang-select">🌐 Interface</label>
+        <select id="ui-lang-select" aria-label="Langue de l'interface">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+      <div class="lang-box" title="Choisir la langue du contenu (133 langues)">
+        <label for="content-lang-select">🌍 Langue</label>
+        <select id="content-lang-select" aria-label="Langue du contenu"></select>
+        <button id="lang-status-chip" class="lang-chip" type="button" title="Couverture et relecture des langues"></button>
+        <a id="byenah-link" class="byenah-link" target="_blank" rel="noopener noreferrer" title="Ressource Byenah dans cette langue">↗ Byenah</a>
+      </div>
+      <div class="brand-handle-box">
+        <label for="global-handle">Votre @</label>
+        <input
+          id="global-handle"
+          type="text"
+          value="@decouvrir.lislam"
+          placeholder="@votre_compte"
+          maxlength="40"
+        />
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="main-content" tabindex="-1">
+    <!-- ==================== 0. GÉNÉRATEUR PAR SUJET ==================== -->
+    <section id="tab-generator" class="tab-panel active">
+      <div class="gen-layout">
+        <aside class="panel gen-form">
+          <div class="panel-header">
+            <div>
+              <h2>1. Choisissez un sujet</h2>
+              <p class="muted">Le générateur assemble un carrousel, une légende et un script Reel à partir du sujet.</p>
+            </div>
+          </div>
+
+          <div id="topic-chips" class="topic-chips" aria-label="Sujets"></div>
+
+          <div id="gen-free-box" class="gen-free" hidden>
+            <div class="field">
+              <label for="gen-free-topic">Votre sujet</label>
+              <input id="gen-free-topic" type="text" maxlength="200" placeholder="Ex. : Le pèlerinage à La Mecque" />
+            </div>
+            <div class="field">
+              <label for="gen-free-myth">Idée reçue (facultatif)</label>
+              <input id="gen-free-myth" type="text" maxlength="400" placeholder="Ex. : C'est réservé à une élite" />
+            </div>
+            <div class="field">
+              <label for="gen-free-message">Message principal</label>
+              <textarea id="gen-free-message" rows="4" maxlength="1200" placeholder="Expliquez simplement, sans jargon, en 2-3 phrases."></textarea>
+            </div>
+            <div class="field">
+              <label for="gen-free-arabic">Verset en arabe (facultatif)</label>
+              <textarea id="gen-free-arabic" rows="2" dir="rtl" maxlength="1200"></textarea>
+            </div>
+            <div class="field">
+              <label for="gen-free-source">Source vérifiée</label>
+              <input id="gen-free-source" type="text" maxlength="300" placeholder="Ex. : Coran · Sourate Al-Baqara (2:197)" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <div class="field">
+            <label for="gen-angle">2. Angle du contenu</label>
+            <select id="gen-angle">
+              <option value="myth">Idée reçue vs Réalité (carrousel)</option>
+              <option value="qa">Question &amp; réponse (carrousel)</option>
+              <option value="verse">Verset &amp; réflexion (post simple)</option>
+            </select>
+          </div>
+          <p id="gen-lang-note" class="muted"></p>
+        </aside>
+
+        <div id="gen-results" class="gen-results"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. STUDIO VISUEL ==================== -->
+    <section id="tab-visual" class="tab-panel">
+      <div class="visual-layout">
+        <!-- Panneau de configuration -->
+        <aside class="panel controls-panel">
+          <div class="panel-header">
+            <h2>Créateur de Posts &amp; Carrousels</h2>
+            <div class="preset-actions">
+              <select id="verse-preset-select" aria-label="Charger un verset ou modèle">
+                <option value="">✨ Charger un contenu prêt…</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Historique & brouillons -->
+          <div class="history-bar">
+            <button id="undo-btn" class="btn btn-sm btn-ghost" type="button" title="Annuler (Ctrl+Z)" disabled>↶ Annuler</button>
+            <button id="redo-btn" class="btn btn-sm btn-ghost" type="button" title="Rétablir (Ctrl+Y)" disabled>↷ Rétablir</button>
+            <button id="quick-draft-btn" class="btn btn-sm btn-secondary" type="button">💾 Enregistrer un brouillon</button>
+          </div>
+
+          <!-- Gestion des slides -->
+          <div class="slides-bar">
+            <div class="slides-bar-top">
+              <span class="section-label">Slides du carrousel</span>
+              <div class="slide-btn-group">
+                <button id="add-slide-btn" class="btn btn-sm btn-secondary" type="button">+ Ajouter</button>
+                <button id="dup-slide-btn" class="btn btn-sm btn-ghost" type="button" title="Dupliquer la slide">Dupliquer</button>
+                <button id="del-slide-btn" class="btn btn-sm btn-danger-ghost" type="button" title="Supprimer la slide">Suppr.</button>
+              </div>
+            </div>
+            <div id="slide-pills" class="slide-pills"></div>
+          </div>
+
+          <!-- Format & Style global -->
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="canvas-format">Format Instagram</label>
+              <select id="canvas-format">
+                <option value="portrait">Portrait 4:5 (1080×1350) · Recommandé</option>
+                <option value="square">Carré 1:1 (1080×1080)</option>
+                <option value="story">Story / Cover Reel 9:16 (1080×1920)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="canvas-theme">Palette visuelle</label>
+              <select id="canvas-theme">
+                <option value="emerald">Émeraude &amp; Crème</option>
+                <option value="nightGold">Nuit Étoilée &amp; Or</option>
+                <option value="oliveSand">Sable &amp; Olivier</option>
+                <option value="minimalLight">Minimaliste Épuré</option>
+                <option value="deepBlue">Bleu Serein</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="slide-layout">Modèle de slide</label>
+              <select id="slide-layout">
+                <option value="verse">Verset / Citation</option>
+                <option value="question">Question / Explication</option>
+                <option value="myth">Idée reçue vs Réalité</option>
+                <option value="cover">Couverture de Carrousel</option>
+                <option value="list">Liste de points</option>
+                <option value="quote">Citation</option>
+              </select>
+            </div>
+            <div class="field checkbox-field">
+              <label class="toggle-label">
+                <input id="show-slide-number" type="checkbox" checked />
+                <span>Afficher numéro (1/4)</span>
+              </label>
+              <label class="toggle-label">
+                <input id="show-decor" type="checkbox" checked />
+                <span>Cadre géométrique doux</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="slide-align">Alignement du texte</label>
+              <select id="slide-align">
+                <option value="">Automatique (selon le modèle)</option>
+                <option value="center">Centré</option>
+                <option value="start">Début de ligne</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slide-scale">Taille du texte : <span id="slide-scale-value">100 %</span></label>
+              <input id="slide-scale" type="range" min="60" max="140" step="5" value="100" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- Contenu de la slide active -->
+          <div class="field">
+            <label for="slide-badge">Étiquette (haut de carte)</label>
+            <input id="slide-badge" type="text" dir="auto" placeholder="Ex : DÉCOUVRIR L'ISLAM · QUESTION FRÉQUENTE" />
+          </div>
+
+          <div class="field">
+            <label for="slide-arabic">Texte en arabe (optionnel)</label>
+            <textarea id="slide-arabic" rows="2" dir="rtl" placeholder="Ex : وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="slide-title">Titre principal / Accroche</label>
+            <textarea id="slide-title" rows="2" dir="auto" placeholder="Votre titre clair et percutant…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="slide-body">Texte explicatif (ou « Réalité » en mode Idée reçue)</label>
+            <textarea id="slide-body" rows="4" dir="auto" placeholder="Expliquez simplement, sans jargon complexe…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="slide-source">Source / Référence ou Note de bas de slide</label>
+            <input id="slide-source" type="text" dir="auto" placeholder="Ex : Coran · Sourate Al-Anbiya (21:107)" />
+          </div>
+
+          <details class="ref-box" id="ref-details">
+            <summary>📖 Référence du verset (sourate, verset, traduction)</summary>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="ref-surah">Sourate (1–114)</label>
+                <input id="ref-surah" type="number" min="1" max="114" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="ref-ayah">Verset(s)</label>
+                <input id="ref-ayah" type="text" inputmode="numeric" placeholder="183 ou 1-4" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="ref-translation">Traduction utilisée</label>
+              <input id="ref-translation" type="text" dir="auto" placeholder="Ex : Traduction du sens, Hamidullah" />
+            </div>
+            <p id="ref-status" class="muted ref-status" role="status"></p>
+            <div class="ref-actions">
+              <button id="ref-insert-btn" class="btn btn-sm btn-secondary" type="button">Insérer dans la source</button>
+              <button id="ref-fill-arabic-btn" class="btn btn-sm btn-ghost" type="button" hidden>📥 Remplir le texte arabe</button>
+              <button id="ref-import-quran-btn" class="btn btn-sm btn-ghost" type="button">📖 Activer la vérification (Tanzil)</button>
+            </div>
+          </details>
+
+          <div class="field alt-field">
+            <div class="field-row">
+              <label for="slide-alt">Texte alternatif (accessibilité Instagram)</label>
+              <span id="alt-count" class="badge-pill">0 / 100</span>
+            </div>
+            <textarea id="slide-alt" rows="2" dir="auto" maxlength="1000" placeholder="Décrivez la slide pour les personnes malvoyantes…"></textarea>
+            <button id="alt-suggest-btn" class="btn btn-sm btn-ghost" type="button">✨ Suggérer à partir du texte</button>
+          </div>
+
+          <details class="ref-box" id="logo-details">
+            <summary>🖼 Logo / filigrane</summary>
+            <div class="field">
+              <label for="logo-file">Image (PNG, JPG, WebP ou SVG)</label>
+              <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="logo-pos">Position</label>
+                <select id="logo-pos">
+                  <option value="tl">Haut gauche</option>
+                  <option value="tr">Haut droite</option>
+                  <option value="bc">Bas centre</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="logo-size">Hauteur : <span id="logo-size-value">56 px</span></label>
+                <input id="logo-size" type="range" min="24" max="140" step="4" value="56" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="logo-opacity">Opacité : <span id="logo-opacity-value">90 %</span></label>
+              <input id="logo-opacity" type="range" min="20" max="100" step="5" value="90" />
+            </div>
+            <div class="logo-actions">
+              <label class="toggle-label">
+                <input id="logo-show" type="checkbox" checked />
+                <span>Afficher le logo</span>
+              </label>
+              <button id="logo-remove-btn" class="btn btn-sm btn-danger-ghost" type="button">Retirer le logo</button>
+            </div>
+          </details>
+        </aside>
+
+        <!-- Aperçu Canvas & Export -->
+        <div class="panel preview-panel">
+          <div class="preview-toolbar">
+            <div>
+              <h2>Aperçu haute définition</h2>
+              <p id="canvas-dimensions-label" class="muted">1080 × 1350 px · PNG sans perte</p>
+            </div>
+            <div class="export-actions">
+              <button id="send-to-caption-btn" class="btn btn-ghost" type="button">
+                ✍️ Préparer la légende
+              </button>
+              <button id="export-current-btn" class="btn btn-secondary" type="button">
+                ⬇ Cette slide (PNG)
+              </button>
+              <button id="export-pdf-btn" class="btn btn-secondary" type="button">
+                📄 PDF
+              </button>
+              <button id="export-all-btn" class="btn btn-primary" type="button">
+                ⬇ Tout exporter (ZIP)
+              </button>
+            </div>
+          </div>
+
+          <div id="export-gate" class="export-gate" role="region" aria-live="polite" aria-label="Contrôle avant export"></div>
+
+          <div class="canvas-stage">
+            <canvas id="studio-canvas" width="1080" height="1350" role="img" aria-label="Aperçu de la slide"></canvas>
+          </div>
+
+          <div class="preview-nav">
+            <button id="prev-slide-btn" class="btn btn-sm btn-ghost" type="button">← Précédente</button>
+            <span id="slide-counter-text">Slide 1 sur 1</span>
+            <button id="next-slide-btn" class="btn btn-sm btn-ghost" type="button">Suivante →</button>
+          </div>
+
+          <div class="grid-preview">
+            <h3>Aperçu sur le profil</h3>
+            <p class="muted">Instagram recadre la 1ʳᵉ slide au centre. Vérifiez que rien d'essentiel n'est coupé.</p>
+            <div class="grid-thumbs">
+              <figure>
+                <canvas id="thumb-34" width="120" height="160" role="img" aria-label="Aperçu grille profil 3:4"></canvas>
+                <figcaption>Grille du profil · 3:4</figcaption>
+              </figure>
+              <figure>
+                <canvas id="thumb-45" width="128" height="160" role="img" aria-label="Aperçu fil d'actualité 4:5"></canvas>
+                <figcaption>Fil d'actualité · 4:5</figcaption>
+              </figure>
+              <figure>
+                <canvas id="thumb-11" width="140" height="140" role="img" aria-label="Aperçu ancienne grille 1:1"></canvas>
+                <figcaption>Ancienne grille · 1:1</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. IDÉES & SCRIPTS ==================== -->
+    <section id="tab-scripts" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>Idées de contenu, Hooks &amp; Scripts de Reels</h2>
+          <p>Des sujets pensés pour toucher les cœurs avec douceur, répondre aux interrogations sincères et lancer des discussions bienveillantes.</p>
+        </div>
+        <div class="filter-bar">
+          <input id="script-search" type="search" placeholder="Rechercher un thème (ex : Jésus, prière, paix…)" />
+          <select id="script-category">
+            <option value="all">Toutes les catégories</option>
+            <option value="bases">Bases de l'Islam</option>
+            <option value="mythes">Idées reçues</option>
+            <option value="spiritualite">Spiritualité &amp; Sens</option>
+            <option value="prophetes">Prophètes &amp; Coran</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="scripts-grid" class="scripts-grid"></div>
+    </section>
+
+    <!-- ==================== 3. LÉGENDES & CHECKLIST ==================== -->
+    <section id="tab-captions" class="tab-panel">
+      <div class="captions-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Générateur de Légende (Caption)</h2>
+            <span id="caption-char-count" class="badge-pill">0 / 2200 caractères</span>
+          </div>
+
+          <div class="field">
+            <label for="cap-hook">1. Ligne d'accroche (visible avant « plus »)</label>
+            <input id="cap-hook" type="text" dir="auto" placeholder="Ex : Beaucoup pensent que l'Islam est une liste d'interdits. Et si c'était d'abord une libération ?" />
+          </div>
+
+          <div class="field">
+            <label for="cap-body">2. Message principal (clair, humain, sourcé)</label>
+            <textarea id="cap-body" rows="6" dir="auto" placeholder="Développez votre pensée en paragraphes courts et aérés…"></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cap-cta-select">3. Appel au dialogue (CTA doux)</label>
+              <select id="cap-cta-select">
+                <option value="">Choisir un modèle d'invitation…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cap-hashtag-select">4. Pack de hashtags</label>
+              <select id="cap-hashtag-select">
+                <option value="">Ajouter un pack de hashtags…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cap-final">Aperçu final prêt à coller sur Instagram</label>
+            <textarea id="cap-final" rows="9" dir="auto"></textarea>
+            <p id="caption-hashtag-note" class="hashtag-note" role="status"></p>
+          </div>
+
+          <div class="caption-actions">
+            <button id="build-caption-btn" class="btn btn-secondary" type="button">🔄 Assembler la légende</button>
+            <button id="copy-caption-btn" class="btn btn-primary" type="button">📋 Copier la légende</button>
+          </div>
+        </div>
+
+        <aside class="panel checklist-panel">
+          <div class="panel-header">
+            <h2>Checklist avant publication</h2>
+            <button id="reset-checklist-btn" class="btn btn-sm btn-ghost" type="button">Réinitialiser</button>
+          </div>
+          <p class="muted">
+            Inspirée du principe coranique : <em>« Appelle au chemin de ton Seigneur avec sagesse et bonne exhortation »</em> (16:125).
+          </p>
+
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div id="checklist-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="checklist-progress-text" class="muted">0 / 0 vérifiés</span>
+          </div>
+
+          <ul id="quality-checklist" class="checklist"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PLANNING ÉDITORIAL ==================== -->
+    <section id="tab-planner" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>Planning éditorial Instagram</h2>
+          <p>Organisez votre semaine de publication. Vos idées restent sauvegardées automatiquement dans ce navigateur.</p>
+        </div>
+        <div class="planner-header-actions">
+          <button id="load-sample-week-btn" class="btn btn-secondary" type="button">✨ Charger une semaine type</button>
+          <button id="clear-planner-btn" class="btn btn-danger-ghost" type="button">Vider le planning</button>
+        </div>
+      </div>
+
+      <form id="planner-form" class="panel planner-form">
+        <div class="planner-form-grid">
+          <div class="field">
+            <label for="plan-day">Jour</label>
+            <select id="plan-day">
+              <option value="Lundi">Lundi</option>
+              <option value="Mardi">Mardi</option>
+              <option value="Mercredi">Mercredi</option>
+              <option value="Jeudi">Jeudi</option>
+              <option value="Vendredi">Vendredi</option>
+              <option value="Samedi">Samedi</option>
+              <option value="Dimanche">Dimanche</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="plan-format">Format</label>
+            <select id="plan-format">
+              <option value="Carrousel">Carrousel</option>
+              <option value="Reel">Reel</option>
+              <option value="Post simple">Post simple</option>
+              <option value="Story Q&A">Story Q&amp;A</option>
+            </select>
+          </div>
+          <div class="field planner-title-field">
+            <label for="plan-title">Sujet / Titre du post</label>
+            <input id="plan-title" type="text" required placeholder="Ex : Pourquoi les musulmans jeûnent-ils ?" />
+          </div>
+          <div class="field">
+            <label for="plan-status">Statut</label>
+            <select id="plan-status">
+              <option value="Idée">Idée</option>
+              <option value="Script prêt">Script prêt</option>
+              <option value="Visuel exporté">Visuel exporté</option>
+              <option value="Publié">Publié</option>
+            </select>
+          </div>
+          <div class="planner-submit-wrap">
+            <button class="btn btn-primary" type="submit">+ Ajouter</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="planner-list" class="planner-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL LANGUES : COUVERTURE & RELECTURE ==================== -->
+  <div id="lang-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lang-title">
+    <div class="modal-card data-card lang-card">
+      <div class="data-header">
+        <div>
+          <h3 id="lang-title">Langues : couverture et relecture</h3>
+          <p id="lang-summary" class="muted"></p>
+        </div>
+        <button id="lang-close-btn" class="btn btn-sm btn-ghost" type="button" data-modal-close>Fermer ✕</button>
+      </div>
+      <p class="muted">Choisissez vos langues prioritaires (★) et marquez celles dont un locuteur natif a relu les textes. Une langue non relue déclenche un avertissement avant l'export.</p>
+      <div class="lang-filters">
+        <input id="lang-search" type="search" placeholder="Rechercher une langue…" aria-label="Rechercher une langue" />
+        <select id="lang-filter" aria-label="Filtrer les langues">
+          <option value="all">Toutes les langues</option>
+          <option value="priority">★ Prioritaires</option>
+          <option value="content">Avec contenu prêt à l'emploi</option>
+          <option value="todo">À traduire (sans contenu)</option>
+          <option value="unreviewed">Non relues</option>
+          <option value="reviewed">Relues</option>
+        </select>
+      </div>
+      <div class="lang-table-wrap">
+        <table class="lang-table">
+          <thead>
+            <tr>
+              <th scope="col">★</th>
+              <th scope="col">Langue</th>
+              <th scope="col">Modèles</th>
+              <th scope="col">Générateur</th>
+              <th scope="col">Relecture par un locuteur natif</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="lang-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BROUILLONS & DONNÉES ==================== -->
+  <div id="data-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
+    <div class="modal-card data-card">
+      <div class="data-header">
+        <div>
+          <h3 id="data-title">Brouillons &amp; données</h3>
+          <p id="storage-status" class="muted"></p>
+        </div>
+        <button id="data-close-btn" class="btn btn-sm btn-ghost" type="button" data-modal-close>Fermer ✕</button>
+      </div>
+
+      <h4 class="data-h4">Brouillons</h4>
+      <p class="muted">Un brouillon garde le carrousel, la légende et les réglages du travail en cours. L'ouverture d'un brouillon peut s'annuler avec Ctrl+Z.</p>
+      <div class="draft-save-row">
+        <input id="draft-name" type="text" maxlength="80" placeholder="Nom du brouillon (ex. Ramadan — carrousel 1)" aria-label="Nom du brouillon" />
+        <button id="save-draft-btn" class="btn btn-primary" type="button">Enregistrer</button>
+      </div>
+      <ul id="drafts-list" class="drafts-list"></ul>
+
+      <hr class="divider" />
+      <h4 class="data-h4">Sauvegarde dans un fichier</h4>
+      <p class="muted">Vos données restent dans ce navigateur : vider le cache ou changer d'appareil les efface. Exportez régulièrement un fichier de sauvegarde (travail en cours, planning, checklist, brouillons).</p>
+      <div class="data-actions">
+        <button id="export-json-btn" class="btn btn-secondary" type="button">⬇ Exporter (.json)</button>
+        <label class="btn btn-ghost file-btn" for="import-json-input">⬆ Importer…</label>
+        <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+        <button id="reset-all-btn" class="btn btn-danger-ghost" type="button">Tout effacer</button>
+      </div>
+
+      <hr class="divider" />
+      <h4 class="data-h4">Texte coranique de référence (Tanzil)</h4>
+      <p class="muted">Importez le fichier texte depuis tanzil.net (format « sourate|verset|texte ») pour remplir l'arabe automatiquement et signaler tout écart. Le fichier reste uniquement dans ce navigateur.</p>
+      <p id="quran-text-status" class="muted" role="status"></p>
+      <details id="quran-license-details" class="ref-box" hidden>
+        <summary>Licence du fichier importé</summary>
+        <pre id="quran-license-text" class="quran-license"></pre>
+      </details>
+      <div class="data-actions">
+        <label class="btn btn-secondary file-btn" for="import-quran-input">📖 Importer un fichier Tanzil (.txt)</label>
+        <input id="import-quran-input" type="file" accept=".txt,text/plain" hidden />
+        <a class="btn btn-ghost" href="https://tanzil.net/download" target="_blank" rel="noopener noreferrer">↗ tanzil.net/download</a>
+        <button id="clear-quran-btn" class="btn btn-danger-ghost" type="button" disabled>Retirer le texte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TÉLÉPROMPTEUR ==================== -->
+  <div id="teleprompter-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+    <div class="modal-card teleprompter-card">
+      <div class="tp-header">
+        <div>
+          <h3 id="tp-title">Téléprompteur Reel</h3>
+          <p class="muted">Lisez votre script naturellement face caméra</p>
+        </div>
+        <button id="tp-close-btn" class="btn btn-ghost" type="button" data-modal-close>✕ Fermer</button>
+      </div>
+
+      <div class="tp-controls">
+        <button id="tp-play-btn" class="btn btn-primary" type="button">▶ Lancer</button>
+        <button id="tp-reset-btn" class="btn btn-secondary" type="button">↺ Début</button>
+        <label class="tp-range">
+          Vitesse : <span id="tp-speed-val">2</span>
+          <input id="tp-speed" type="range" min="1" max="6" step="0.5" value="2" />
+        </label>
+        <label class="tp-range">
+          Taille : <span id="tp-size-val">32</span>px
+          <input id="tp-size" type="range" min="20" max="52" step="2" value="32" />
+        </label>
+      </div>
+
+      <div id="tp-viewport" class="tp-viewport">
+        <div class="tp-guide-line" aria-hidden="true"></div>
+        <div id="tp-content" class="tp-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <noscript>NoorStudio a besoin de JavaScript pour fonctionner.</noscript>
+
+  <!-- byenah-languages.js doit être chargé AVANT locales.js (il fournit la liste des 133 langues) -->
+  <script src="i18n.js"></script>
+  <script src="byenah-languages.js"></script>
+  <script src="locales.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="data.js"></script>
+  <script src="topics.js"></script>
+  <script src="topics-i18n.js"></script>
+  <script src="quran-data.js"></script>
+  <script src="quran-text.js"></script>
+  <script src="export-tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
