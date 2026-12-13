@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NoorStudio — Atelier de Contenu Instagram pour Découvrir l'Islam</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Polices auto-hébergées : aucune requête vers Google Fonts -->
+  <link rel="stylesheet" href="fonts/fonts.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314533c'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23f6e7c1'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#14533c" />
@@ -88,6 +84,19 @@
             </div>
           </div>
 
+          <div class="filter-bar topic-filter">
+            <input id="topic-search" type="search" placeholder="Rechercher un sujet…" aria-label="Rechercher un sujet" />
+            <select id="topic-category" aria-label="Catégorie de sujets">
+              <option value="all">Toutes les catégories</option>
+              <option value="bases">Bases de l'Islam</option>
+              <option value="mythes">Idées reçues</option>
+              <option value="spiritualite">Spiritualité &amp; Sens</option>
+              <option value="prophetes">Prophètes &amp; Coran</option>
+            </select>
+            <button id="topic-random" class="btn btn-sm btn-secondary" type="button">🎲 Au hasard</button>
+            <button id="topic-favs" class="btn btn-sm btn-ghost" type="button" aria-pressed="false" title="Afficher seulement mes sujets favoris">★ Favoris</button>
+          </div>
+          <p id="topic-count" class="muted topic-count" aria-live="polite"></p>
           <div id="topic-chips" class="topic-chips" aria-label="Sujets"></div>
 
           <div id="gen-free-box" class="gen-free" hidden>
@@ -120,9 +129,25 @@
               <option value="myth">Idée reçue vs Réalité (carrousel)</option>
               <option value="qa">Question &amp; réponse (carrousel)</option>
               <option value="verse">Verset &amp; réflexion (post simple)</option>
+              <option value="quiz">Quiz « Vrai ou faux ? » (carrousel)</option>
+              <option value="word">Un mot arabe expliqué (carrousel)</option>
+              <option value="steps">Étape par étape (carrousel)</option>
+              <option value="bridge">Comparaison douce · valeurs partagées (carrousel)</option>
+              <option value="story">Mini-histoire en 5 slides (carrousel)</option>
+              <option value="quote">Citation du jour (post simple)</option>
             </select>
           </div>
           <p id="gen-lang-note" class="muted"></p>
+
+          <hr class="divider" />
+          <button type="button" id="batch-all-btn" class="topic-chip">⚡ Générer les 4 formats de ce sujet</button>
+          <button type="button" id="batch-week-btn" class="topic-chip">🗓 Générer 7 posts</button>
+          <button type="button" id="reuse-btn" class="topic-chip">♻️ Décliner en stories et posts</button>
+          <h3>Commentaires fréquents</h3>
+          <div id="replies-list"></div>
+          <button type="button" id="published-btn" class="topic-chip"></button>
+          <progress id="published-gauge" style="width: 100%"></progress>
+          <p id="published-left" class="muted" aria-live="polite"></p>
         </aside>
 
         <div id="gen-results" class="gen-results"></div>
@@ -161,6 +186,7 @@
               </div>
             </div>
             <div id="slide-pills" class="slide-pills"></div>
+            <p class="muted slide-drag-hint">Glissez-déposez les pastilles pour réordonner les slides.</p>
           </div>
 
           <!-- Format & Style global -->
@@ -330,6 +356,9 @@
               <button id="send-to-caption-btn" class="btn btn-ghost" type="button">
                 ✍️ Préparer la légende
               </button>
+              <button id="ig-preview-btn" class="btn btn-ghost" type="button">
+                👁 Aperçu Instagram
+              </button>
               <button id="export-current-btn" class="btn btn-secondary" type="button">
                 ⬇ Cette slide (PNG)
               </button>
@@ -342,6 +371,22 @@
             </div>
           </div>
 
+          <div class="export-format-bar">
+            <div class="field field-inline">
+              <label for="export-format">Format d'image</label>
+              <select id="export-format">
+                <option value="image/png">PNG · sans perte</option>
+                <option value="image/jpeg">JPG · léger</option>
+                <option value="image/webp">WebP · moderne</option>
+              </select>
+            </div>
+            <div class="field field-inline">
+              <label for="export-quality">Qualité : <span id="export-quality-value">90 %</span></label>
+              <input id="export-quality" type="range" min="50" max="100" step="5" value="90" />
+            </div>
+            <p id="export-format-note" class="muted export-format-note" role="status"></p>
+          </div>
+
           <div id="export-gate" class="export-gate" role="region" aria-live="polite" aria-label="Contrôle avant export"></div>
 
           <div class="canvas-stage">
@@ -352,6 +397,57 @@
             <button id="prev-slide-btn" class="btn btn-sm btn-ghost" type="button">← Précédente</button>
             <span id="slide-counter-text">Slide 1 sur 1</span>
             <button id="next-slide-btn" class="btn btn-sm btn-ghost" type="button">Suivante →</button>
+          </div>
+
+          <!-- Aperçu de la publication Instagram (légende tronquée avant « plus » + grille du profil) -->
+          <div class="ig-preview" id="ig-preview" aria-label="Aperçu de la publication Instagram">
+            <div class="ig-post-card">
+              <div class="ig-post-head">
+                <img class="ig-avatar" src="icons/icon-192.png" alt="" width="34" height="34" loading="lazy" />
+                <div class="ig-post-id">
+                  <strong id="ig-handle">@decouvrir.lislam</strong>
+                  <span>Publication · Reel</span>
+                </div>
+                <div class="ig-post-actions">
+                  <button id="ig-caption-edit" class="ig-icon-btn" type="button" title="Modifier la légende dans l'aperçu" aria-label="Modifier la légende dans l'aperçu">✏️</button>
+                  <button id="ig-caption-copy" class="ig-icon-btn" type="button" title="Copier la légende complète" aria-label="Copier la légende complète">⧉</button>
+                  <span class="ig-dots" aria-hidden="true">⋯</span>
+                </div>
+              </div>
+              <div class="ig-media-wrap">
+                <canvas id="ig-media-canvas" width="540" height="675" role="img" aria-label="Aperçu du visuel dans le fil Instagram"></canvas>
+                <span id="ig-slide-count" class="ig-slide-count">1/1</span>
+                <div class="ig-aspect-toggle" role="group" aria-label="Format du visuel dans le fil">
+                  <button type="button" data-ig-aspect="4:5" class="active" aria-pressed="true">4:5</button>
+                  <button type="button" data-ig-aspect="1:1" aria-pressed="false">1:1</button>
+                </div>
+              </div>
+              <div class="ig-icons" aria-hidden="true"><span>♡</span><span>💬</span><span>✈</span><span class="ig-save">⛉</span></div>
+              <p class="ig-likes" id="ig-likes">1 248 J'aime</p>
+              <p class="ig-caption">
+                <strong id="ig-caption-handle">@decouvrir.lislam</strong>
+                <span id="ig-caption-text" dir="auto" translate="no"></span><button id="ig-more-btn" class="ig-more" type="button" hidden>plus</button>
+              </p>
+              <div class="ig-caption-tools">
+                <span id="ig-caption-count" class="muted">0 / 2200</span>
+                <span id="ig-caption-state" class="muted">Cliquez ✏️ pour retoucher la légende ici même.</span>
+              </div>
+              <p class="ig-comments">Voir les 42 commentaires</p>
+            </div>
+            <div class="ig-profile-card">
+              <h3>Aperçu de la grille du profil</h3>
+              <div class="ig-profile-head">
+                <img class="ig-avatar" src="icons/icon-192.png" alt="" width="46" height="46" loading="lazy" />
+                <div>
+                  <strong id="ig-profile-handle">@decouvrir.lislam</strong>
+                  <span><b id="ig-post-count">1</b> publications</span>
+                </div>
+              </div>
+              <h4 class="ig-latest-title">3 derniers posts</h4>
+              <div id="ig-latest" class="ig-latest"></div>
+              <div id="ig-grid" class="ig-grid"></div>
+              <p class="muted ig-hint">Glissez une vignette pour réordonner. Cliquez pour l'éditer. La légende est coupée avant « plus », comme sur Instagram.</p>
+            </div>
           </div>
 
           <div class="grid-preview">
@@ -407,9 +503,41 @@
             <span id="caption-char-count" class="badge-pill">0 / 2200 caractères</span>
           </div>
 
+          <label class="lib-auto" for="cap-auto-vary">
+            <input id="cap-auto-vary" type="checkbox" checked />
+            <span>Alterner automatiquement accroche, CTA et hashtags quand je prépare une légende depuis le générateur</span>
+          </label>
+
           <div class="field">
             <label for="cap-hook">1. Ligne d'accroche (visible avant « plus »)</label>
             <input id="cap-hook" type="text" dir="auto" placeholder="Ex : Beaucoup pensent que l'Islam est une liste d'interdits. Et si c'était d'abord une libération ?" />
+            <div class="lib-row">
+              <select id="cap-hook-style" aria-label="Style d'accroche">
+                <option value="all">Tous les styles</option>
+              </select>
+              <button type="button" id="cap-hook-shuffle" class="topic-chip">🎲 Varier l'accroche</button>
+              <button type="button" id="cap-ab-btn" class="topic-chip">⚖️ Comparer 2 accroches</button>
+            </div>
+          </div>
+
+          <div id="cap-ab-box" class="cap-ab-box" hidden>
+            <div class="cap-ab-head">
+              <strong>Test A/B de l'accroche</strong>
+              <button type="button" id="cap-ab-close" class="btn btn-sm btn-ghost">Fermer</button>
+            </div>
+            <div class="cap-ab-grid">
+              <div class="cap-ab-card">
+                <span class="cap-ab-label">Version A</span>
+                <p id="cap-ab-a" class="cap-ab-text" translate="no"></p>
+                <button type="button" id="cap-ab-use-a" class="btn btn-sm btn-secondary">Choisir A</button>
+              </div>
+              <div class="cap-ab-card">
+                <span class="cap-ab-label">Version B</span>
+                <p id="cap-ab-b" class="cap-ab-text" translate="no"></p>
+                <button type="button" id="cap-ab-use-b" class="btn btn-sm btn-secondary">Choisir B</button>
+              </div>
+            </div>
+            <p class="muted cap-ab-note">La version choisie remplace la ligne d'accroche et relance l'assemblage de la légende.</p>
           </div>
 
           <div class="field">
@@ -423,12 +551,21 @@
               <select id="cap-cta-select">
                 <option value="">Choisir un modèle d'invitation…</option>
               </select>
+              <div class="lib-row">
+                <select id="cap-cta-goal" aria-label="Objectif du CTA">
+                  <option value="">Objectif : au choix</option>
+                </select>
+                <button type="button" id="cap-cta-shuffle" class="topic-chip">🎲 Autre CTA</button>
+              </div>
             </div>
             <div class="field">
               <label for="cap-hashtag-select">4. Pack de hashtags</label>
               <select id="cap-hashtag-select">
                 <option value="">Ajouter un pack de hashtags…</option>
               </select>
+              <div class="lib-row">
+                <button type="button" id="cap-hashtag-shuffle" class="topic-chip">🔀 Autre mix de hashtags</button>
+              </div>
             </div>
           </div>
 
@@ -594,6 +731,25 @@
       </div>
 
       <hr class="divider" />
+      <h4 class="data-h4">Sauvegarde automatique en fichier</h4>
+      <p class="muted">Choisissez un fichier JSON : l'application le réécrit régulièrement (toutes les 5 à 60 minutes). Placez ce fichier dans un dossier synchronisé (OneDrive, Google Drive, Dropbox…) pour une sauvegarde aussi disponible sur un autre appareil.</p>
+      <p id="auto-backup-status" class="muted" role="status"></p>
+      <div class="draft-save-row backup-row">
+        <label class="backup-interval" for="auto-backup-interval">Fréquence :</label>
+        <select id="auto-backup-interval" aria-label="Fréquence de la sauvegarde automatique">
+          <option value="5">Toutes les 5 minutes</option>
+          <option value="15" selected>Toutes les 15 minutes</option>
+          <option value="30">Toutes les 30 minutes</option>
+          <option value="60">Toutes les heures</option>
+        </select>
+      </div>
+      <div class="data-actions">
+        <button id="auto-backup-choose" class="btn btn-secondary" type="button">📁 Choisir un fichier…</button>
+        <button id="auto-backup-now" class="btn btn-ghost" type="button" disabled>Sauvegarder maintenant</button>
+        <button id="auto-backup-disable" class="btn btn-danger-ghost" type="button" disabled>Désactiver</button>
+      </div>
+
+      <hr class="divider" />
       <h4 class="data-h4">Texte coranique de référence (Tanzil)</h4>
       <p class="muted">Importez le fichier texte depuis tanzil.net (format « sourate|verset|texte ») pour remplir l'arabe automatiquement et signaler tout écart. Le fichier reste uniquement dans ce navigateur.</p>
       <p id="quran-text-status" class="muted" role="status"></p>
@@ -657,6 +813,10 @@
   <script src="quran-data.js"></script>
   <script src="quran-text.js"></script>
   <script src="export-tools.js"></script>
+  <script src="reel-video.js"></script>
+  <script src="replies.js"></script>
+  <script src="caption-library.js"></script>
+  <script src="caption-library-i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
