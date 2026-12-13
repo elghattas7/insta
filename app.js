@@ -97,7 +97,18 @@
         favorites: [],
         free: { topic: "", myth: "", message: "", arabic: "", source: "" },
       },
-      reelPrefs: { voiceByLang: {}, musicVolume: 0.35, burnSubtitles: false },
+      reelPrefs: {
+        voiceByLang: {},
+        musicVolume: 0.35,
+        burnSubtitles: false,
+        template: "classic",
+        format: "vertical",
+        transition: "auto",
+        bgMode: "auto",
+        voiceMode: "single",
+        durationMode: "full",
+        sfx: false,
+      },
     };
   }
 
@@ -131,9 +142,22 @@
     return out;
   }
 
-  // Préférences Reel : voix (femme/homme + vitesse) mémorisée par langue, volume musique, sous-titres
+  // Préférences Reel : voix (femme/homme + vitesse) mémorisée par langue, volume musique, sous-titres,
+  // style visuel, format, transition, fond, mode audio et effets sonores.
   function sanitizeReelPrefs(p) {
-    const out = { voiceByLang: {}, musicVolume: 0.35, burnSubtitles: false };
+    const RV = window.ReelVideo || {};
+    const out = {
+      voiceByLang: {},
+      musicVolume: 0.35,
+      burnSubtitles: false,
+      template: "classic",
+      format: "vertical",
+      transition: "auto",
+      bgMode: "auto",
+      voiceMode: "single",
+      durationMode: "full",
+      sfx: false,
+    };
     if (!p || typeof p !== "object") return out;
     const src = p.voiceByLang && typeof p.voiceByLang === "object" ? p.voiceByLang : {};
     Object.keys(src)
@@ -150,6 +174,13 @@
     out.musicVolume = Math.min(1, Math.max(0, Number(p.musicVolume)));
     if (!Number.isFinite(out.musicVolume)) out.musicVolume = 0.35;
     out.burnSubtitles = Boolean(p.burnSubtitles);
+    out.template = Object.prototype.hasOwnProperty.call(RV.TEMPLATES || {}, p.template) ? p.template : "classic";
+    out.format = Object.prototype.hasOwnProperty.call(RV.FORMATS || {}, p.format) ? p.format : "vertical";
+    out.transition = Object.prototype.hasOwnProperty.call(RV.TRANSITIONS || {}, p.transition) ? p.transition : "auto";
+    out.bgMode = Object.prototype.hasOwnProperty.call(RV.BG_MODES || {}, p.bgMode) ? p.bgMode : "auto";
+    out.voiceMode = ["single", "dialogue", "none"].includes(p.voiceMode) ? p.voiceMode : "single";
+    out.durationMode = ["full", "short"].includes(p.durationMode) ? p.durationMode : "full";
+    out.sfx = Boolean(p.sfx);
     return out;
   }
 
@@ -4111,7 +4142,19 @@
     let pace = "standard";
     let themeKey = state.theme;
     let showSafeZones = true;
-    let scenes = RV.buildScenes(kit, { pace, ui });
+
+    // Préférences de voix et de rendu mémorisées par langue de contenu
+    const reelPrefs = state.reelPrefs || (state.reelPrefs = {});
+    if (!reelPrefs.voiceByLang || typeof reelPrefs.voiceByLang !== "object") reelPrefs.voiceByLang = {};
+    let template = Object.prototype.hasOwnProperty.call(RV.TEMPLATES, reelPrefs.template) ? reelPrefs.template : "classic";
+    let formatKey = Object.prototype.hasOwnProperty.call(RV.FORMATS, reelPrefs.format) ? reelPrefs.format : "vertical";
+    let transition = Object.prototype.hasOwnProperty.call(RV.TRANSITIONS, reelPrefs.transition) ? reelPrefs.transition : "auto";
+    let bgMode = Object.prototype.hasOwnProperty.call(RV.BG_MODES, reelPrefs.bgMode) ? reelPrefs.bgMode : "auto";
+    let voiceMode = ["single", "dialogue", "none"].includes(reelPrefs.voiceMode) ? reelPrefs.voiceMode : "single";
+    let durationMode = reelPrefs.durationMode === "short" ? "short" : "full";
+    let sfx = Boolean(reelPrefs.sfx);
+
+    let scenes = RV.buildScenes(kit, { pace, ui, short: durationMode === "short" });
     let timeline = RV.computeTimeline(scenes);
     let currentTime = 0;
     let isPlaying = false;
@@ -4128,8 +4171,6 @@
     let music = { buffer: null, name: "", volume: 0.35 };
 
     // Préférences de voix mémorisées par langue de contenu
-    const reelPrefs = state.reelPrefs || (state.reelPrefs = { voiceByLang: {}, musicVolume: 0.35, burnSubtitles: false });
-    if (!reelPrefs.voiceByLang || typeof reelPrefs.voiceByLang !== "object") reelPrefs.voiceByLang = {};
     function currentVoicePref() {
       const key = state.contentLang;
       if (!reelPrefs.voiceByLang[key]) reelPrefs.voiceByLang[key] = { gender: "female", speed: 1 };
@@ -4141,8 +4182,12 @@
     const head = mk("div", "gen-block-head reel-head");
     const headLeft = mk("div");
     headLeft.append(
-      mk("h3", "gen-h3", "🎬 Vidéo Reel Instagram (9:16)"),
-      mk("p", "muted reel-sub", "Vidéo verticale générée automatiquement depuis le script, adaptée aux zones sûres Instagram.")
+      mk("h3", "gen-h3", "🎬 Studio vidéo Instagram"),
+      mk(
+        "p",
+        "muted reel-sub",
+        "8 styles visuels animés, 3 formats (9:16, 1:1, 4:5) et export local. La musique n'est jamais ajoutée automatiquement : elle reste un choix manuel."
+      )
     );
     const metaBadge = mk("span", "badge-pill", "");
     head.append(headLeft, metaBadge);
@@ -4214,6 +4259,81 @@
     rowStyle.append(themeField, paceField);
     ctrlCol.appendChild(rowStyle);
 
+    // Style, format, transition et fond
+    const rowLook = mk("div", "form-grid-2");
+    const templateField = mk("div", "field");
+    templateField.appendChild(mk("label", "", "Style visuel"));
+    const templateSel = document.createElement("select");
+    Object.entries(RV.TEMPLATES).forEach(([key, tpl]) => {
+      const opt = mk("option", "", tpl.label);
+      opt.value = key;
+      templateSel.appendChild(opt);
+    });
+    templateSel.value = template;
+    templateField.appendChild(templateSel);
+
+    const formatField = mk("div", "field");
+    formatField.appendChild(mk("label", "", "Format de la vidéo"));
+    const formatSel = document.createElement("select");
+    Object.entries(RV.FORMATS).forEach(([key, fmt]) => {
+      const opt = mk("option", "", `${fmt.label} (${fmt.width}×${fmt.height})`);
+      opt.value = key;
+      formatSel.appendChild(opt);
+    });
+    formatSel.value = formatKey;
+    formatField.appendChild(formatSel);
+    rowLook.append(templateField, formatField);
+    ctrlCol.appendChild(rowLook);
+    window.ReelFormats?.mountTools(rowLook, {
+      getImage: () => bgState.frames?.[0],
+      getScenes: () => scenes,
+      apply: () => rebuildTimeline(true),
+      redraw: () => drawNow(),
+    });
+
+    const rowLook2 = mk("div", "form-grid-2");
+    const transitionField = mk("div", "field");
+    transitionField.appendChild(mk("label", "", "Transition entre les scènes"));
+    const transitionSel = document.createElement("select");
+    Object.entries(RV.TRANSITIONS).forEach(([key, label]) => {
+      const opt = mk("option", "", label);
+      opt.value = key;
+      transitionSel.appendChild(opt);
+    });
+    transitionSel.value = transition;
+    transitionField.appendChild(transitionSel);
+
+    const bgField = mk("div", "field");
+    bgField.appendChild(mk("label", "", "Fond animé (sans image)"));
+    const bgSel = document.createElement("select");
+    Object.entries(RV.BG_MODES).forEach(([key, label]) => {
+      const opt = mk("option", "", label);
+      opt.value = key;
+      bgSel.appendChild(opt);
+    });
+    bgSel.value = bgMode;
+    bgField.appendChild(bgSel);
+    rowLook2.append(transitionField, bgField);
+    ctrlCol.appendChild(rowLook2);
+
+    const rowLook3 = mk("div", "form-grid-2");
+    const durationField = mk("div", "field");
+    durationField.appendChild(mk("label", "", "Durée"));
+    const durationSel = document.createElement("select");
+    [
+      ["full", "Script complet"],
+      ["short", "Court (7–15 s)"],
+    ].forEach(([v, label]) => {
+      const opt = mk("option", "", label);
+      opt.value = v;
+      durationSel.appendChild(opt);
+    });
+    durationSel.value = durationMode;
+    durationField.appendChild(durationSel);
+    const durationNote = mk("p", "muted reel-ai-desc", "« Série de 3 épisodes » découpe le script en trois vidéos.");
+    rowLook3.append(durationField, durationNote);
+    ctrlCol.appendChild(rowLook3);
+
     const safeLabel = mk("label", "toggle-label reel-safe-toggle");
     const safeCb = document.createElement("input");
     safeCb.type = "checkbox";
@@ -4233,6 +4353,19 @@
     });
     ctrlCol.appendChild(subLabel);
 
+    const sfxLabel = mk("label", "toggle-label reel-safe-toggle");
+    const sfxCb = document.createElement("input");
+    sfxCb.type = "checkbox";
+    sfxCb.checked = sfx;
+    sfxLabel.append(sfxCb, mk("span", "", "Effets sonores légers (whoosh, ding de révélation)"));
+    sfxCb.addEventListener("change", () => {
+      sfx = sfxCb.checked;
+      reelPrefs.sfx = sfx;
+      saveState();
+      if (isPlaying) startPreviewAudioFrom(currentTime);
+    });
+    ctrlCol.appendChild(sfxLabel);
+
     // Bloc IA gratuite (voix off + fond généré, sans clé API)
     const aiBox = mk("div", "reel-ai-box");
     aiBox.append(
@@ -4244,10 +4377,27 @@
       )
     );
 
-    // Choix de la voix (femme/homme) et de la vitesse, mémorisés pour cette langue
+    // Choix du mode audio, de la voix (femme/homme) et de la vitesse, mémorisés pour cette langue
+    const voiceModeField = mk("div", "field");
+    voiceModeField.appendChild(mk("label", "", "Mode audio"));
+    const voiceModeSel = document.createElement("select");
+    [
+      ["single", "Une voix off"],
+      ["dialogue", "Dialogue A/B (deux voix)"],
+      ["none", "Sans voix (textes et sous-titres)"],
+    ].forEach(([v, label]) => {
+      const opt = mk("option", "", label);
+      opt.value = v;
+      voiceModeSel.appendChild(opt);
+    });
+    voiceModeSel.value = voiceMode;
+    voiceModeField.appendChild(voiceModeSel);
+    const voiceModeNote = mk("p", "muted reel-ai-desc", "");
+    aiBox.append(voiceModeField, voiceModeNote);
+
     const voiceRow = mk("div", "form-grid-2 reel-ai-row");
     const genderField = mk("div", "field");
-    genderField.appendChild(mk("label", "", "Voix off"));
+    genderField.appendChild(mk("label", "", "Timbre de la voix"));
     const genderSel = document.createElement("select");
     [
       ["female", "Voix féminine"],
@@ -4326,7 +4476,7 @@
       mk(
         "p",
         "muted reel-ai-desc",
-        "Choisissez un fichier audio (MP3, WAV…). Le volume baisse automatiquement pendant la voix off (« ducking »)."
+        "Aucune musique n'est ajoutée automatiquement aux vidéos. Choisissez un fichier audio (MP3, WAV…) uniquement si vous en voulez une ; le volume baisse sous la voix off (« ducking »)."
       )
     );
     const musicRow = mk("div", "reel-music-row");
@@ -4381,7 +4531,10 @@
     cancelExpBtn.hidden = true;
     const exportSrtBtn = mk("button", "btn btn-secondary", "💬 Sous-titres (.srt)");
     exportSrtBtn.type = "button";
-    exportRow.append(exportVidBtn, cancelExpBtn, exportSrtBtn);
+    const exportSeriesBtn = mk("button", "btn btn-secondary", "📚 Série de 3 épisodes");
+    exportSeriesBtn.type = "button";
+    exportSeriesBtn.disabled = refErrors.length > 0;
+    exportRow.append(exportVidBtn, exportSeriesBtn, cancelExpBtn, exportSrtBtn);
     ctrlCol.appendChild(exportRow);
 
     if (!RV.isMp4Supported()) {
@@ -4455,6 +4608,11 @@
         burnSubtitles: Boolean(reelPrefs.burnSubtitles),
         musicBuffer: music.buffer,
         musicVolume: music.volume,
+        template,
+        format: formatKey,
+        transition,
+        bgMode,
+        sfx,
         canvasScale: forExport ? 1 : 0.5,
       };
     }
@@ -4477,7 +4635,7 @@
     function startPreviewAudioFrom(offsetSec) {
       stopPreviewAudio();
       const hasVoice = timeline.scenes.some((s) => s.audioBuffer);
-      if (!hasVoice && !music.buffer) return;
+      if (!hasVoice && !music.buffer && !sfx) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       previewAudioCtx = new AudioCtx();
@@ -4520,6 +4678,10 @@
         }
         previewSources.push(srcNode);
       });
+
+      if (sfx) {
+        previewSources.push(...RV.scheduleSfx(previewAudioCtx, previewAudioCtx.destination, timeline, { sfx: true, template }, base, offsetSec));
+      }
     }
 
     function updatePlayerUi() {
@@ -4575,7 +4737,7 @@
     function rebuildTimeline(preserveAudio = false) {
       pausePlayback();
       const prevBuffers = preserveAudio ? scenes.map((s) => s.audioBuffer || null) : [];
-      const fresh = RV.buildScenes(kit, { pace, ui });
+      const fresh = RV.buildScenes(kit, { pace, ui, short: durationMode === "short" });
       scenes = fresh.map((sc, i) => {
         const buf = prevBuffers[i];
         if (buf) return { ...sc, audioBuffer: buf, duration: Math.max(3.0, Math.round((buf.duration + 0.65) * 10) / 10) };
@@ -4583,8 +4745,8 @@
       });
       timeline = RV.computeTimeline(scenes);
       currentTime = 0;
-      metaBadge.textContent = `1080 × 1920 px · ${Math.round(timeline.totalDuration)} s · ${extLabel.toUpperCase()}`;
-      promptsPre.textContent = RV.buildExternalAiPrompts(kit, timeline);
+      updateMetaBadge();
+      promptsPre.textContent = RV.buildExternalAiPrompts(kit, timeline, formatKey);
 
       scenePills.innerHTML = "";
       timeline.scenes.forEach((sc, i) => {
@@ -4628,8 +4790,96 @@
       drawNow();
     });
 
+    // ---- Style, format, transition et durée
+    function updateMetaBadge() {
+      const fmt = RV.FORMATS[formatKey] || RV.FORMATS.vertical;
+      metaBadge.textContent = `${fmt.width} × ${fmt.height} px · ${Math.round(timeline.totalDuration)} s · ${extLabel.toUpperCase()}`;
+    }
+
+    function applyFormatUi() {
+      const fmt = RV.FORMATS[formatKey] || RV.FORMATS.vertical;
+      previewCanvas.width = Math.round(fmt.width * 0.5);
+      previewCanvas.height = Math.round(fmt.height * 0.5);
+      phoneFrame.style.aspectRatio = `${fmt.width} / ${fmt.height}`;
+      phoneFrame.style.width = formatKey === "vertical" ? "270px" : formatKey === "portrait" ? "250px" : "288px";
+      updateMetaBadge();
+      promptsPre.textContent = RV.buildExternalAiPrompts(kit, timeline, formatKey);
+      drawNow();
+    }
+
+    templateSel.addEventListener("change", () => {
+      template = RV.TEMPLATES[templateSel.value] ? templateSel.value : "classic";
+      reelPrefs.template = template;
+      saveState();
+      drawNow();
+    });
+
+    formatSel.addEventListener("change", () => {
+      formatKey = RV.FORMATS[formatSel.value] ? formatSel.value : "vertical";
+      reelPrefs.format = formatKey;
+      saveState();
+      applyFormatUi();
+    });
+
+    transitionSel.addEventListener("change", () => {
+      transition = RV.TRANSITIONS[transitionSel.value] ? transitionSel.value : "auto";
+      reelPrefs.transition = transition;
+      saveState();
+      drawNow();
+    });
+
+    bgSel.addEventListener("change", () => {
+      bgMode = RV.BG_MODES[bgSel.value] ? bgSel.value : "auto";
+      reelPrefs.bgMode = bgMode;
+      saveState();
+      drawNow();
+    });
+
+    durationSel.addEventListener("change", () => {
+      durationMode = durationSel.value === "short" ? "short" : "full";
+      reelPrefs.durationMode = durationMode;
+      saveState();
+      if (hasAiVoice) {
+        hasAiVoice = false;
+        aiStatus.className = "muted reel-ai-status warn";
+        aiStatus.textContent = t("Durée modifiée : régénérez la voix off pour synchroniser les nouvelles scènes.");
+      }
+      rebuildTimeline(false);
+    });
+
+    // ---- Mode audio (une voix, dialogue A/B ou sans voix)
+    function applyVoiceModeUi() {
+      const none = voiceMode === "none";
+      aiVoiceBtn.disabled = none || bgBusy || exporting;
+      aiVoiceBtn.textContent = none ? "🚫 Voix off désactivée" : "🎙️ Voix off gratuite";
+      genderSel.disabled = none;
+      speedSel.disabled = none;
+      voiceModeNote.textContent = none
+        ? "Aucune voix ni musique : seuls les textes et les sous-titres sont dans la vidéo."
+        : voiceMode === "dialogue"
+          ? "Deux voix alternent : le mythe et la réalité s'opposent."
+          : "Une seule voix lit toutes les scènes.";
+    }
+
+    voiceModeSel.addEventListener("change", () => {
+      voiceMode = ["single", "dialogue", "none"].includes(voiceModeSel.value) ? voiceModeSel.value : "single";
+      reelPrefs.voiceMode = voiceMode;
+      if (voiceMode === "none" && !subCb.checked) {
+        subCb.checked = true;
+        reelPrefs.burnSubtitles = true;
+        drawNow();
+      }
+      saveState();
+      applyVoiceModeUi();
+      if (isPlaying) startPreviewAudioFrom(currentTime);
+    });
+
     // ---- Voix off & fond IA gratuits (sans clé API)
     aiVoiceBtn.addEventListener("click", async () => {
+      if (voiceMode === "none") {
+        showToast("Le mode « sans voix » est actif : choisissez une voix off pour en générer une.");
+        return;
+      }
       pausePlayback();
       aiVoiceBtn.disabled = true;
       aiBgBtn.disabled = true;
@@ -4642,14 +4892,17 @@
           (done, total) => {
             aiStatus.textContent = t("Génération de la voix off ({done}/{total})…", { done, total });
           },
-          { gender: voicePref.gender, speed: voicePref.speed }
+          { gender: voicePref.gender, speed: voicePref.speed, mode: voiceMode }
         );
         scenes = voiced;
         timeline = RV.computeTimeline(scenes);
         hasAiVoice = true;
         aiResetBtn.hidden = false;
         aiStatus.className = "muted reel-ai-status good";
-        aiStatus.textContent = t("✓ Voix off prête et synchronisée ({sec} s).", { sec: Math.round(timeline.totalDuration) });
+        aiStatus.textContent =
+          voiceMode === "dialogue"
+            ? t("✓ Dialogue A/B prêt et synchronisé ({sec} s).", { sec: Math.round(timeline.totalDuration) })
+            : t("✓ Voix off prête et synchronisée ({sec} s).", { sec: Math.round(timeline.totalDuration) });
         rebuildTimeline(true);
         showToast("Voix off générée !");
       } catch (err) {
@@ -4658,6 +4911,7 @@
       } finally {
         aiVoiceBtn.disabled = false;
         refreshBgBtn();
+        applyVoiceModeUi();
       }
     });
 
@@ -4714,6 +4968,7 @@
         bgBusy = false;
         aiVoiceBtn.disabled = false;
         refreshBgBtn();
+        applyVoiceModeUi();
       }
     }
 
@@ -4823,7 +5078,8 @@
       cancelExpBtn.hidden = false;
       exportProgressWrap.hidden = false;
       exportFill.style.width = "0%";
-      exportText.textContent = t("Préparation de l'encodage 1080×1920…");
+      const fmt = RV.FORMATS[formatKey] || RV.FORMATS.vertical;
+      exportText.textContent = t("Préparation de l'encodage {w}×{h} ({format})…", { w: fmt.width, h: fmt.height, format: fmt.label });
 
       try {
         const res = await RV.exportVideo(timeline, currentOpts(true), {
@@ -4849,8 +5105,73 @@
         cancelExport = null;
         exporting = false;
         exportVidBtn.disabled = refErrors.length > 0;
+        exportSeriesBtn.disabled = refErrors.length > 0;
         aiVoiceBtn.disabled = false;
         refreshBgBtn();
+        applyVoiceModeUi();
+        cancelExpBtn.hidden = true;
+        exportProgressWrap.hidden = true;
+      }
+    });
+
+    // ---- Série de 3 épisodes : découpe la chronologie en trois vidéos
+    exportSeriesBtn.addEventListener("click", async () => {
+      if (refErrors.length) return;
+      if (timeline.scenes.length < 3) {
+        showToast("Série impossible : le script doit contenir au moins 3 scènes.");
+        return;
+      }
+      pausePlayback();
+      await ensureCanvasFonts();
+      exporting = true;
+      exportVidBtn.disabled = true;
+      exportSeriesBtn.disabled = true;
+      aiVoiceBtn.disabled = true;
+      aiBgBtn.disabled = true;
+      cancelExpBtn.hidden = false;
+      exportProgressWrap.hidden = false;
+      exportFill.style.width = "0%";
+      exportText.textContent = "Série de 3 épisodes : préparation…";
+
+      const all = timeline.scenes;
+      const base = Math.floor(all.length / 3);
+      const rem = all.length % 3;
+      const groups = [];
+      let cursor = 0;
+      for (let i = 0; i < 3; i++) {
+        const size = base + (i < rem ? 1 : 0);
+        groups.push(all.slice(cursor, cursor + size));
+        cursor += size;
+      }
+
+      try {
+        for (let i = 0; i < groups.length; i++) {
+          const epTimeline = RV.computeTimeline(groups[i].map((s) => ({ ...s })));
+          exportText.textContent = `Épisode ${i + 1}/3 : rendu (${Math.round(epTimeline.totalDuration)} s)…`;
+          const res = await RV.exportVideo(epTimeline, currentOpts(true), {
+            onCancelToken: (fn) => {
+              cancelExport = fn;
+            },
+            onProgress: (elapsed, total) => {
+              const pct = Math.min(100, Math.round(((i + elapsed / Math.max(0.1, total)) / 3) * 100));
+              exportFill.style.width = `${pct}%`;
+              exportText.textContent = `Épisode ${i + 1}/3 : ${Math.round(elapsed)}s / ${Math.round(total)}s (${pct}% de la série)`;
+            },
+          });
+          downloadBlob(res.blob, `noorstudio-serie-${state.contentLang}-${new Date().toISOString().slice(0, 10)}-ep${i + 1}.${res.ext}`);
+        }
+        showToast("Série de 3 épisodes exportée !");
+      } catch (err) {
+        if (err && err.message === "CANCELLED") showToast("Export de la série annulé.");
+        else showToast((err && err.message) || "Impossible d'exporter la série.");
+      } finally {
+        cancelExport = null;
+        exporting = false;
+        exportVidBtn.disabled = refErrors.length > 0;
+        exportSeriesBtn.disabled = refErrors.length > 0;
+        aiVoiceBtn.disabled = false;
+        refreshBgBtn();
+        applyVoiceModeUi();
         cancelExpBtn.hidden = true;
         exportProgressWrap.hidden = true;
       }
@@ -4870,7 +5191,9 @@
     };
 
     refreshBgBtn();
+    applyVoiceModeUi();
     rebuildTimeline(false);
+    applyFormatUi();
     ensureCanvasFonts().then(() => {
       if (document.body.contains(previewCanvas)) drawNow();
     });

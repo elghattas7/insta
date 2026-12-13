@@ -7,7 +7,7 @@ Déposez **tout le dossier** (fichiers + `locales/` + `topics-i18n/` + `fonts/` 
 (GitHub Pages, Netlify, votre hébergeur…). Le site fonctionne aussi en ouvrant `index.html` directement,
 mais **l'installation comme application et le mode hors ligne exigent http(s)** (service worker).
 
-Après chaque mise à jour du site, changez `VERSION` en haut de `sw.js` (ex. `noorstudio-static-v18`)
+Après chaque mise à jour du site, changez `VERSION` en haut de `sw.js` (ex. `noorstudio-static-v20`)
 pour que les visiteurs récupèrent la nouvelle version.
 
 ## Fichiers
@@ -20,6 +20,7 @@ pour que les visiteurs récupèrent la nouvelle version.
 | `fonts/fonts.css` + `fonts/*.woff2` | polices auto-hébergées (Plus Jakarta Sans, Playfair Display, Amiri) : aucune requête vers Google |
 | `reel-video.js` | studio Reel 9:16, voix off gratuite, fond IA animé et export vidéo |
 | `caption-library.js` + `caption-library-i18n.js` | 41 accroches, CTA par objectif (question / enregistrer / partager) et 9 groupes de hashtags, avec les sujets en tournure de phrase ; langues disponibles : fr, en, ar, es, id, pt, tr, ur, ru, de |
+| `reel-formats.js` | formats Reel supplémentaires, vidéos libres, parallaxe 2,5D et récitation |
 | `data.js` | thèmes visuels et checklist de publication |
 | `quran-data.js` | vérifie qu'une référence « sourate:verset » existe (pas le texte du verset) |
 | `quran-text.js` | texte coranique de référence (import Tanzil optionnel) : remplit et contrôle l'arabe |
@@ -32,6 +33,19 @@ pour que les visiteurs récupèrent la nouvelle version.
 - **Une langue du générateur** : régénérer `topics-i18n/<code>.js` à partir des traductions (ou copier un pack existant et le traduire), puis ajouter le code à `available` dans `topics-i18n.js` (et à `TOPIC_I18N` de `sw.js`). Le pack n'est téléchargé que lorsque la langue est choisie.
 - **Un sujet du générateur** : ajouter un bloc dans `topics.js` (verset en arabe + `i18n.fr` / `i18n.en`). Relire chaque verset dans un mushaf. Catégories possibles : `bases`, `mythes`, `spiritualite`, `prophetes` ; ajouter `sensitive: true` pour les sujets délicats. La liste se filtre par recherche et par catégorie, et le bouton « Au hasard » choisit un sujet.
 - **Une langue d'interface** : ajouter un bloc dans `DICT` de `i18n.js` (clés = textes français) et le code dans `SUPPORTED`.
+
+## Requêtes externes
+L'interface, les polices et les packs de langues sont servis par le site lui-même. Certaines fonctions facultatives contactent toutefois des services tiers quand vous les lancez :
+
+| Fonction | Service contacté | Ce qui est envoyé |
+|---|---|---|
+| Voix off | FreeAPI.pro, ou StreamElements en repli | le texte à lire |
+| Fond IA | Pollinations.ai | la description de l'image |
+| Vidéo libre en fond | Wikimedia Commons | le thème choisi |
+| Parallaxe 2,5D | jsDelivr et Hugging Face (téléchargement de la bibliothèque et du modèle) | aucune image : le calcul se fait dans le navigateur |
+| Récitation du verset | cdn.islamic.network | le numéro du verset |
+
+Comme pour toute requête web, ces services voient aussi votre adresse IP. Ces fonctions ont besoin d'une connexion lors du premier chargement.
 
 ## Polices auto-hébergées
 Les trois familles de l'interface et des visuels (Plus Jakarta Sans, Playfair Display, Amiri) sont servies depuis `fonts/` : plus aucune requête vers Google Fonts, donc un démarrage plus privé et un rendu identique hors ligne. Les autres écritures (chinois, japonais, hindi, tamoul…) utilisent les polices système prévues dans la pile de `byenah-languages.js` (Microsoft YaHei, Nirmala UI, Tahoma…), ce qui évite de télécharger plusieurs mégaoctets de Noto.
